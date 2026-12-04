@@ -138,6 +138,7 @@ void PubHandler::OnLivoxLidarPointCloudCallback(uint32_t handle, const uint8_t d
     packet.line_num = kLineNumberDefault;
   }
   packet.data_type = data->data_type;
+  packet.time_type = data->time_type;
   packet.point_num = data->dot_num;
   packet.point_interval = data->time_interval * 100 / data->dot_num;  //ns
   packet.time_stamp = GetEthPacketTimestamp(data->time_type,
@@ -184,6 +185,7 @@ void PubHandler::CheckTimer(uint32_t id) {
     PointPacket& lidar_point = frame_.lidar_point[frame_.lidar_num];
     lidar_point.lidar_type = LidarProtoType::kLivoxLidarType;  // TODO:
     lidar_point.handle = id;
+    lidar_point.time_type = process_handler->GetFrameTimeType();
     lidar_point.points_num = points_[id].size();
     lidar_point.points = points_[id].data();
     frame_.lidar_num++;
@@ -216,6 +218,7 @@ void PubHandler::CheckTimer(uint32_t id) {
       PointPacket& lidar_point = frame_.lidar_point[frame_.lidar_num];
       lidar_point.lidar_type = LidarProtoType::kLivoxLidarType;  // TODO:
       lidar_point.handle = handle;
+      lidar_point.time_type = process_handler.second->GetFrameTimeType();
       lidar_point.points_num = points_[handle].size();
       lidar_point.points = points_[handle].data();
       frame_.lidar_num++;
@@ -285,6 +288,10 @@ uint64_t LidarPubHandler::GetLidarBaseTime() {
   return points_clouds_.at(0).offset_time;
 }
 
+uint8_t LidarPubHandler::GetFrameTimeType() {
+  return frame_time_type_;
+}
+
 void LidarPubHandler::GetLidarPointClouds(std::vector<PointXyzlt>& points_clouds) {
   std::lock_guard<std::mutex> lock(mutex_);
   points_clouds.swap(points_clouds_);
@@ -304,6 +311,12 @@ uint32_t LidarPubHandler::GetLidarPointCloudsSize() {
 
 //convert to standard format and extrinsic compensate
 void LidarPubHandler::PointCloudProcess(RawPacket & pkt) {
+  // Time type of the frame being collected: set by its first packet, kTimeTypeMixed when a later packet differs
+  if (points_clouds_.empty()) {
+    frame_time_type_ = pkt.time_type;
+  } else if (frame_time_type_ != pkt.time_type) {
+    frame_time_type_ = kTimeTypeMixed;
+  }
   if (pkt.lidar_type == LidarProtoType::kLivoxLidarType) {
     LivoxLidarPointCloudProcess(pkt);
   } else {

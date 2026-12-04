@@ -52,6 +52,7 @@ class LidarPubHandler {
   uint64_t GetRecentTimeStamp();
   uint32_t GetLidarPointCloudsSize();
   uint64_t GetLidarBaseTime();
+  uint8_t GetFrameTimeType();
 
  private:
   void LivoxLidarPointCloudProcess(RawPacket & pkt);
@@ -60,6 +61,7 @@ class LidarPubHandler {
   void ProcessSphericalPoint(RawPacket & pkt);
   void ProcessDoubleEchoPoint(RawPacket& pkt);
   std::vector<PointXyzlt> points_clouds_;
+  uint8_t frame_time_type_ = 0;  // time type of the frame being collected
   ExtParameterDetailed extrinsic_ = {
     {0, 0, 0},
     {

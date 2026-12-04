@@ -82,6 +82,10 @@ const uint8_t kLineNumberDefault = 1;
 const uint8_t kLineNumberMid360 = 4;
 const uint8_t kLineNumberHAP = 6;    
 
+// CustomMsg rsvd: [0] time type of the frame's packets, [1] code table of [0], [2] reserved (0)
+const uint8_t kTimeTypeMixed = 0xFF;        // the packets' time type changed within the frame
+const uint8_t kTimeTypeTableLivoxSdk2 = 2;  // Livox-SDK2 codes: 0 none, 1 gPTP or PTP, 2 GPS (PPS + GPRMC)
+
 // SDK related
 typedef enum {
   kIndustryLidarType = 1,
@@ -170,6 +174,7 @@ typedef struct {
 typedef struct {
   uint32_t handle;
   uint8_t lidar_type; ////refer to LivoxLidarType
+  uint8_t time_type;  // time type of the frame's packets, kTimeTypeMixed if it changed
   uint32_t points_num;
   PointXyzlt* points;
 } PointPacket;
@@ -185,6 +190,7 @@ typedef struct {
 typedef struct {
   LidarProtoType lidar_type;
   uint32_t handle;
+  uint8_t time_type;  // copied from PointPacket
   uint64_t base_time;
   uint32_t points_num;
   std::vector<PointXyzlt> points;
@@ -197,6 +203,7 @@ typedef struct {
   uint32_t point_num;
   uint8_t data_type;
   uint8_t line_num;
+  uint8_t time_type;  // time_type of this packet
   uint64_t time_stamp;
   uint64_t point_interval;
   std::vector<uint8_t> raw_data;

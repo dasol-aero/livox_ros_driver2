@@ -375,6 +375,9 @@ void Lddc::InitCustomMsg(CustomMsg& livox_msg, const StoragePacket& pkg, uint8_t
 #endif
 
   livox_msg.point_num = pkg.points_num;
+  livox_msg.rsvd[0] = pkg.time_type;
+  livox_msg.rsvd[1] = kTimeTypeTableLivoxSdk2;
+  livox_msg.rsvd[2] = 0;
   if (lds_->lidars_[index].lidar_type == kLivoxLidarType) {
     livox_msg.lidar_id = lds_->lidars_[index].handle;
   } else {
